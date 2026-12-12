@@ -1,23 +1,28 @@
-# Gamma-Ray & GPR Multi-Sensor Fusion Pipeline
+# Gamma-Ray & GPR Multi-Sensor Fusion (`gamma-gpr-fusion`)
 
-An engineering simulation and signal-processing repository exploring the fusion of **Gamma-Ray spectroscopy** (radiometric anomalies such as Potassium/Uranium signatures) and **Ground Penetrating Radar (GPR)** subsurface reflections.
+Open-source engineering workspace for **Integrated Ground-Penetrating Radar (GPR) and Gamma Spectrometry for Underground Mapping** (Senior Design Project — SDP1 Interim baseline & SDP2 roadmap).
 
 ## Overview
-Single-sensor subsurface surveys often suffer from ambiguity: GPR detects structural/dielectric boundaries (e.g., granite layers or voids) without radiometric context, while Gamma-Ray detectors identify spectral energy peaks without precise depth localization. This project provides lightweight simulation and feature-level fusion utilities to combine both modalities.
+Radiometric gamma-ray surveys over sand-covered granite suffer from strong overburden attenuation (e.g., ~5.4 cm half-value thickness for 609 keV in dry quartz sand at ρ = 1.6 g/cm³), which can mask uranium-bearing anomalies or distort element ratios. This project pairs a low-cost **Stepped-Frequency Continuous-Wave (SFCW) GPR** on a **USRP B210** (B210-compatible Kintex-7 board) with a planned gamma-ray spectrometer to estimate dry-sand thickness and support overburden correction.
 
-## Repository Structure
-- `src/fusion_demo.py` — Synthetic signal generation, noise filtering, and basic confidence-weighted fusion example.
-- `docs/` — Signal modeling notes, SDR/GNU Radio workflow references, and experimental methodology.
+## Current Status (SDP1 Baseline)
+- **Waveform & Band:** 500–3000 MHz, 126 steps × 20 MHz, 200 kHz IF tone, lock-in detection, second RX channel as phase reference (`H = E / R`).
+- **Simulation & Emulator:** Phase repeatability improved from `133.3°` (raw echo) to `0.15°` (normalized); three targets localized within `1 cm` after F-K migration.
+- **3D Mapping Validation:** Processed 24 crossing profiles (5,432 traces) from public dataset `GPRbase DS038`, identifying a poorly filled zone (`0.25–0.83 m`).
+- **First Hardware Sweep (26 Oct 2026):** 112/126 valid steps (89%); identified low reference median (`-54 dBFS`) and 26 s cumulative tag-timeout overhead.
+- **Automated Checks:** 39 project unit/integration tests passing in the SDP1 codebase.
 
-## Tools & Stack
-- **Languages:** Python (NumPy, SciPy, Matplotlib), MATLAB
-- **RF & Hardware Prototyping:** GNU Radio, USRP B210, HackRF One
+## Repository Layout
+- `docs/hardware-notes.md` — First USRP B210 sweep diagnostics and root causes.
+- `docs/sdp2-plan.md` — 14-week execution roadmap, hardware/sandbox targets, and cost estimates.
+- `flowgraphs/` — GNU Radio 3.10 flowgraph documentation and notes.
+- `src/fusion_demo.py` — Lightweight synthetic Gamma + GPR anomaly scoring prototype.
+- `src/sfcw_emulator_demo.py` — Standalone SFCW sweep + IFFT A-scan demo (no USRP hardware required).
+- `scripts/analyze_sweep_log.py` — CLI helper to summarize step-level SNR, reference levels, and failed bands.
+- `tests/test_fusion_demo.py` — Basic verification tests.
 
-## Roadmap
-- [x] Initial synthetic Gamma-Ray spectrum & GPR A-scan generator
-- [x] Basic normalized feature fusion prototype
-- [ ] Add SNR sensitivity benchmarks and visualization plots
-- [ ] Export GNU Radio companion flowgraph templates
-
-## License
-Released under the MIT License.
+## Quick Start
+```bash
+python -m src.fusion_demo
+python -m src.sfcw_emulator_demo
+python -m unittest discover -s tests
